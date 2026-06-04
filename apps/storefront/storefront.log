@@ -1,0 +1,60 @@
+
+> @dtc/storefront@1.0.3 dev /home/magie/Projects/medusa-test/medusa-test/apps/storefront
+> next dev --turbopack -p 8000
+
+   ▲ Next.js 15.5.18 (Turbopack)
+   - Local:        http://localhost:8000
+   - Network:      http://10.255.255.254:8000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ○ Compiling middleware ...
+ ✓ Compiled middleware in 636ms
+ ✓ Ready in 4.5s
+ ⨯ Error [TypeError]: fetch failed
+    at getRegionMap (apps/storefront/src/middleware.ts:27:28)
+    at middleware (apps/storefront/src/middleware.ts:111:27)
+  25 |   ) {
+  26 |     // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+> 27 |     const response = await fetch(`${BACKEND_URL}/store/regions`, {
+     |                            ^
+  28 |       method: "GET",
+  29 |       headers: {
+  30 |         "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 2.9s
+ GET / 404 in 67ms
+ ○ Compiling /_not-found/page ...
+ ✓ Compiled /_not-found/page in 9.3s
+ ⨯ Error [TypeError]: fetch failed
+    at getRegionMap (apps/storefront/src/middleware.ts:27:28)
+    at middleware (apps/storefront/src/middleware.ts:111:27)
+  25 |   ) {
+  26 |     // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+> 27 |     const response = await fetch(`${BACKEND_URL}/store/regions`, {
+     |                            ^
+  28 |       method: "GET",
+  29 |       headers: {
+  30 |         "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+ GET / 404 in 10ms
+ ⨯ Error [TypeError]: fetch failed
+    at getRegionMap (apps/storefront/src/middleware.ts:27:28)
+    at middleware (apps/storefront/src/middleware.ts:111:27)
+  25 |   ) {
+  26 |     // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+> 27 |     const response = await fetch(`${BACKEND_URL}/store/regions`, {
+     |                            ^
+  28 |       method: "GET",
+  29 |       headers: {
+  30 |         "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+ ⨯ Error [TypeError]: fetch failed
+    at getRegionMap (apps/storefront/src/middleware.ts:27:28)
+    at middleware (apps/storefront/src/middleware.ts:111:27)
+  25 |   ) {
+  26 |     // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+> 27 |     const response = await fetch(`${BACKEND_URL}/store/regions`, {
+     |                            ^
+  28 |       method: "GET",
+  29 |       headers: {
+  30 |         "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+ GET / 404 in 67ms

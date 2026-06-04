@@ -1,0 +1,306 @@
+"use client"
+
+import { addToCart } from "@lib/data/cart"
+import { useIntersection } from "@lib/hooks/use-in-view"
+import { HttpTypes } from "@medusajs/types"
+import { Button } from "@modules/common/components/ui"
+import Divider from "@modules/common/components/divider"
+import OptionSelect from "@modules/products/components/product-actions/option-select"
+import { isEqual } from "lodash"
+import { useParams, usePathname, useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useRef, useState } from "react"
+import ProductPrice from "../product-price"
+import MobileActions from "./mobile-actions"
+import { useRouter } from "next/navigation"
+import { getProductPrice } from "@lib/util/get-product-price"
+
+type ProductActionsProps = {
+  product: HttpTypes.StoreProduct
+  region: HttpTypes.StoreRegion
+  disabled?: boolean
+}
+
+const optionsAsKeymap = (
+  variantOptions: HttpTypes.StoreProductVariant["options"]
+) => {
+  return variantOptions?.reduce((acc: Record<string, string>, varopt) => {
+    if (varopt.option_id) acc[varopt.option_id] = varopt.value
+    return acc
+  }, {})
+}
+
+export default function ProductActions({
+  product,
+  disabled,
+}: ProductActionsProps) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const [options, setOptions] = useState<Record<string, string | undefined>>({})
+  const [isAdding, setIsAdding] = useState(false)
+  const countryCode = useParams().countryCode as string
+
+  // If there is only 1 variant, preselect the options
+  useEffect(() => {
+    if (product.variants?.length === 1) {
+      const variantOptions = optionsAsKeymap(product.variants[0].options)
+      setOptions(variantOptions ?? {})
+    }
+  }, [product.variants])
+
+  const selectedVariant = useMemo(() => {
+    if (!product.variants || product.variants.length === 0) {
+      return
+    }
+
+    return product.variants.find((v) => {
+      const variantOptions = optionsAsKeymap(v.options)
+      return isEqual(variantOptions, options)
+    })
+  }, [product.variants, options])
+
+  // update the options when a variant is selected
+  const setOptionValue = (optionId: string, value: string) => {
+    setOptions((prev) => ({
+      ...prev,
+      [optionId]: value,
+    }))
+  }
+
+  //check if the selected options produce a valid variant
+  const isValidVariant = useMemo(() => {
+    return product.variants?.some((v) => {
+      const variantOptions = optionsAsKeymap(v.options)
+      return isEqual(variantOptions, options)
+    })
+  }, [product.variants, options])
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    const value = isValidVariant ? selectedVariant?.id : null
+
+    if (params.get("v_id") === value) {
+      return
+    }
+
+    if (value) {
+      params.set("v_id", value)
+    } else {
+      params.delete("v_id")
+    }
+
+    router.replace(pathname + "?" + params.toString())
+  }, [selectedVariant, isValidVariant])
+
+  // check if the selected variant is in stock
+  const inStock = useMemo(() => {
+    // If we don't manage inventory, we can always add to cart
+    if (selectedVariant && !selectedVariant.manage_inventory) {
+      return true
+    }
+
+    // If we allow back orders on the variant, we can add to cart
+    if (selectedVariant?.allow_backorder) {
+      return true
+    }
+
+    // If there is inventory available, we can add to cart
+    if (
+      selectedVariant?.manage_inventory &&
+      (selectedVariant?.inventory_quantity || 0) > 0
+    ) {
+      return true
+    }
+
+    // Otherwise, we can't add to cart
+    return false
+  }, [selectedVariant])
+
+  const hasPrice = useMemo(() => {
+    if (!selectedVariant) {
+      return true
+    }
+    const { variantPrice } = getProductPrice({
+      product,
+      variantId: selectedVariant.id,
+    })
+    return !!variantPrice
+  }, [selectedVariant, product])
+
+  const actionsRef = useRef<HTMLDivElement>(null)
+
+  const inView = useIntersection(actionsRef, "0px")
+
+  // add the selected variant to the cart
+  const handleAddToCart = async () => {
+    if (!selectedVariant?.id) return null
+
+    // verify authentication on client before calling server action
+    try {
+      const res = await fetch(`/${countryCode}/api/auth/status`)
+      const json = await res.json()
+      if (!json?.authenticated) {
+        // redirect to login and include a returnTo + action so we can resume
+        const returnTo = encodeURIComponent(
+          pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+        )
+        window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=addToCart&variantId=${selectedVariant.id}`
+        return
+      }
+    } catch (err) {
+      const returnTo = encodeURIComponent(
+        pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+      )
+      window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=addToCart&variantId=${selectedVariant.id}`
+      return
+    }
+
+    setIsAdding(true)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+      })
+      window.location.href = `/${countryCode}/cart`
+    } catch (err: any) {
+      if (err?.message === "AUTH_REQUIRED") {
+        const returnTo = encodeURIComponent(
+          pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+        )
+        window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=addToCart&variantId=${selectedVariant.id}`
+        return
+      }
+      throw err
+    } finally {
+      setIsAdding(false)
+    }
+  }
+
+  const handleBuyNow = async () => {
+    if (!selectedVariant?.id) return null
+
+    // verify authentication on client before calling server action
+    try {
+      const res = await fetch(`/${countryCode}/api/auth/status`)
+      const json = await res.json()
+      if (!json?.authenticated) {
+        const returnTo = encodeURIComponent(
+          pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+        )
+        window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=buyNow&variantId=${selectedVariant.id}`
+        return
+      }
+    } catch (err) {
+      const returnTo = encodeURIComponent(
+        pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+      )
+      window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=buyNow&variantId=${selectedVariant.id}`
+      return
+    }
+
+    setIsAdding(true)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+      })
+
+      // navigate to checkout
+      window.location.href = `/${countryCode}/checkout`
+    } catch (err: any) {
+      if (err?.message === "AUTH_REQUIRED") {
+        const returnTo = encodeURIComponent(
+          pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "")
+        )
+        window.location.href = `/${countryCode}/account?returnTo=${returnTo}&action=buyNow&variantId=${selectedVariant.id}`
+        return
+      }
+      throw err
+    } finally {
+      setIsAdding(false)
+    }
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-y-2" ref={actionsRef}>
+        <div>
+          {(product.variants?.length ?? 0) > 1 && (
+            <div className="flex flex-col gap-y-4">
+              {(product.options || []).map((option) => {
+                return (
+                  <div key={option.id}>
+                    <OptionSelect
+                      option={option}
+                      current={options[option.id]}
+                      updateOption={setOptionValue}
+                      title={option.title ?? ""}
+                      data-testid="product-options"
+                      disabled={!!disabled || isAdding}
+                    />
+                  </div>
+                )
+              })}
+              <Divider />
+            </div>
+          )}
+        </div>
+
+        <ProductPrice product={product} variant={selectedVariant} />
+
+        <Button
+          onClick={handleAddToCart}
+          disabled={
+            !inStock ||
+            !selectedVariant ||
+            !!disabled ||
+            isAdding ||
+            !isValidVariant ||
+            !hasPrice
+          }
+          variant="primary"
+          className="w-full h-10"
+          isLoading={isAdding}
+          data-testid="add-product-button"
+        >
+          {!selectedVariant && !options
+            ? "Select variant"
+            : !inStock || !isValidVariant || !hasPrice
+            ? "Out of stock"
+            : "Add to cart"}
+        </Button>
+        <Button
+          onClick={handleBuyNow}
+          disabled={
+            !inStock ||
+            !selectedVariant ||
+            !!disabled ||
+            isAdding ||
+            !isValidVariant ||
+            !hasPrice
+          }
+          variant="secondary"
+          className="w-full h-10 mt-2"
+          data-testid="buy-now-button"
+        >
+          Buy now
+        </Button>
+        <MobileActions
+          product={product}
+          variant={selectedVariant}
+          options={options}
+          updateOptions={setOptionValue}
+          inStock={inStock}
+          handleAddToCart={handleAddToCart}
+          handleBuyNow={handleBuyNow}
+          isAdding={isAdding}
+          show={!inView}
+          optionsDisabled={!!disabled || isAdding}
+        />
+      </div>
+    </>
+  )
+}

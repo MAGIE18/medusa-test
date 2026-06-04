@@ -1,0 +1,161 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid #212121;
+    -webkit-text-fill-color: #212121;
+    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  :root {
+    --color-ui-bg: #ffffff;
+    --color-ui-muted: #6b7280;
+    --color-ui-fg: #111827;
+    --color-accent: #0f172a;
+    --color-accent-2: #111827;
+    /* Theme overrides to match reference design */
+    --fg-base: #111111; /* primary text */
+    --fg-interactive: #FF8A00; /* primary action (orange) */
+    --fg-interactive-hover: #FFA64D;
+    --fg-on-color: #ffffff;
+    --bg-base: #FFFFFF; /* card backgrounds */
+    --bg-page: #FFF7F0; /* site background warm off-white */
+    --bg-subtle: #FFF7F0;
+    --bg-field: #FFFFFF;
+    --border-base: rgba(0,0,0,0.06);
+    --fg-muted: rgba(82,82,91,1);
+    --fg-disabled: rgba(161,161,170,1);
+    --ui-accent: #FF8A00;
+    --ui-accent-2: #FFA64D;
+  }
+
+  html, body, #__next {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--fg-base);
+    font-feature-settings: "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Utility / compatibility helpers to match preset utilities used in components */
+  .rounded-large {
+    border-radius: 12px;
+  }
+
+  /* Soft elevated shadow used on cards and CTA */
+  .shadow-soft { box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06); }
+
+  /* Gradient helpers for classes used in components */
+  .from-ui-accent{ --tw-gradient-from: var(--ui-accent); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(255,138,0,0)); }
+  .to-ui-accent-2{ --tw-gradient-to: var(--ui-accent-2); }
+
+  /* Ensure white product cards keep strong contrast */
+  .card-white { background-color: var(--bg-base); }
+
+  .content-container {
+    @apply max-w-[1440px] w-full mx-auto px-6;
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+  }
+
+  .text-xsmall-regular {
+    @apply text-[10px] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[36px] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[36px] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[30px] leading-[48px] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[30px] leading-[48px] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[32px] leading-[44px] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[32px] leading-[44px] font-semibold;
+  }
+}
